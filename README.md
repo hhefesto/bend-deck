@@ -146,11 +146,44 @@ inputs.bend-deck = { url = "github:hhefesto/bend-deck"; inputs.bend-frp.follows 
 bend-frp must have `W.ScrollInto` and `W.ScrollTo` (2506373, 2026-11-28,
 or later).
 
+**From the Bend hub.** The library is published as `hhefesto-deck@1.0.0.0`
+(`0xed663d72842a6d8914ab03d5e3846199`; public and permanent, with the MIT
+`LICENSE`). `--publish` printed
+
+```python
+import hhefesto-deck@1.0.0.0/Deck.bend as Deck
+```
+
+which is the package's entry (`hub/Deck.bend`): it imports every module, so
+the package holds them all, each at the path it has beside a deck: the
+library, its laws and their proofs under `bend-deck/`, and the two files of
+bend-frp it is written on under `bend-frp/`. A deck imports the modules
+themselves, and the web layer from the package too (the library's types
+are over that `Web.bend`):
+
+```python
+import hhefesto-deck@1.0.0.0/bend-frp/Web.bend as W
+import hhefesto-deck@1.0.0.0/bend-deck/Doc.bend as D
+import hhefesto-deck@1.0.0.0/bend-deck/Page.bend as P
+import hhefesto-deck@1.0.0.0/bend-deck/Nav.bend as N
+```
+
+The page's shim, bend-frp's `runtime.js`, is JavaScript and so not on the
+hub: take it from bend-frp's repository with the `Web.bend` and `Frp.bend`
+beside it (it imports `./Web.bend`), and the style sheets from this one.
+Tested on 2026-12-06 with Bend 2.0.39, in a directory of its own and an
+empty `BEND_LIB`: a deck that imports only the package checks, proves its
+own laws under `--verdict`, builds with `bend index.html -o out`, and
+passes `probe/browser.sh`; the package's own `bend-deck/PROOF.bend`, as
+fetched, prints ALL PROOFS CHECK under `--verdict`. The package is what
+`nix build .#hub` makes: `bend $(nix build .#hub --print-out-paths
+--no-link)/Deck.bend --publish hhefesto-deck@VERSION`.
+
 **Bend's version.** The library checks under Bend 2.0.39, the one bend-frp
 pins. Bend 2.0.40 refuses bend-frp's `Web.bend` (its effect `Focus` is a
 name Base has too: "duplicate declaration: Focus"), and so everything that
-imports it, this library's `Doc.bend` and `Page.bend` included; `Nav.bend`
-imports only Base and checks under both.
+imports it, this library's `Doc.bend` and `Page.bend` included, by path or
+from the hub; `Nav.bend` imports only Base and checks under both.
 
 ## What a deck's page must style
 

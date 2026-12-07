@@ -25,6 +25,10 @@
     // top of the window (position: sticky or fixed), else at the top itself
     const stays = ["sticky", "fixed"].includes(getComputedStyle(q("header.top")).position);
     const head = () => stays ? Math.round(q("header.top").getBoundingClientRect().bottom) : 0;
+    // a section is there when its top is where it stops, or the window has
+    // scrolled as far as it goes (a deck too short to bring it higher)
+    const high = (el) => Math.abs(top(el) - head()) <= 2;
+    const there = (el) => high(el) || Math.round(scrollY) >= document.documentElement.scrollHeight - innerHeight - 1;
 
     // every page at once, at #all
     say(location.hash === "#all" && deck().className === "deck whole" && n > 1 && all("section.slide").length === n,
@@ -41,8 +45,8 @@
     say(location.hash === "#all" && deck().className === "deck whole" && !!q("nav.toc") && all("section.slide").length === n,
       "title " + k + " of the list clicked: still every page at once, the list still there",
       "address " + location.hash + ", class \"" + deck().className + "\", list " + (q("nav.toc") ? "there" : "gone") + ", " + all("section.slide").length + " sections");
-    say(scrollY > 0 && Math.abs(top(sec) - head()) <= 2,
-      "and section " + k + " (\"" + name.slice(0, 48) + "\") is at the top of the window" + (stays ? ", under the bar" : ""),
+    say(scrollY > 0 && there(sec),
+      "and section " + k + " (\"" + name.slice(0, 48) + "\") " + (high(sec) ? "is at the top of the window" + (stays ? ", under the bar" : "") : "is as high as the window goes (the deck ends before the section can reach the top)"),
       "section's top " + top(sec) + " px, " + (stays ? "the bar's bottom " + head() + " px" : "the bar scrolls away") + ", window scrolled " + Math.round(scrollY) + " px of " + (document.documentElement.scrollHeight - innerHeight));
     if (stop("find")) return lines.join("\n");
 
@@ -51,7 +55,7 @@
     await settle();
     all("nav.toc li button")[k - 1].click();
     await settle();
-    say(location.hash === "#all" && Math.abs(top(q("#s" + k)) - head()) <= 2,
+    say(location.hash === "#all" && there(q("#s" + k)),
       "scrolled back to the top, the same title clicked again: there again",
       "address " + location.hash + ", section's top " + top(q("#s" + k)) + " px, window scrolled " + Math.round(scrollY) + " px");
 
