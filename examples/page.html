@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bend-deck · example</title>
+<meta name="description" content="bend-deck's example deck: every kind of block, as a bend-frp page.">
+<style>
+/*deck.css*/
+/*graphs.css*/
+</style>
+</head>
+<body>
+<div id="root">
+<!--ssr-->
+</div>
+<script type="module">
+import App from "./App.bend";
+import { mount } from "../../bend-frp/runtime.js";
+const root = document.getElementById("root");
+root.textContent = "";
+mount(App, root);
+</script>
+<script>
+/*anim.js*/
+</script>
+</body>
+</html>
