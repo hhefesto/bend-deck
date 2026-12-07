@@ -183,7 +183,12 @@ fetched, prints ALL PROOFS CHECK under `--verdict`. The package is what
 pins. Bend 2.0.40 refuses bend-frp's `Web.bend` (its effect `Focus` is a
 name Base has too: "duplicate declaration: Focus"), and so everything that
 imports it, this library's `Doc.bend` and `Page.bend` included, by path or
-from the hub; `Nav.bend` imports only Base and checks under both.
+from the hub; `Nav.bend` imports only Base and checks under both. That
+name is all that is in the way: in a copy with that one constructor
+renamed (in `Web.bend`, and where `Page.bend` uses it), Bend 2.0.40 checks
+`Web.bend`, `Doc.bend` and `Page.bend`, and `bend PROOF.bend --verdict`
+prints ALL PROOFS CHECK (tried on 2026-12-06; bend-frp itself is not
+changed, so the hub's package still needs Bend 2.0.39).
 
 ## What a deck's page must style
 

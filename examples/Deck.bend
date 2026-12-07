@@ -100,7 +100,7 @@ def s.versus() -> D.Slide:
   D.Slide{"graphs · versus", "Against a baseline, with lengths the deck gives", [
     D.P{"`Versus` is the older comparison: rows under a heading that names its source, each bar's length, value and ratio written by the deck (the graphs before this page work their lengths out)."},
     D.Versus{[
-      D.VHead{"Lines of `Doc.bend`: each deck's own copy before it moved here, and the library's", "wc -l of each repository's Doc.bend at its master, 2026-12-06"},
+      D.VHead{"Lines of `Doc.bend`: each deck's own copy before it moved here, and the library's", "wc -l of each repository's own Doc.bend at the commit before it moved to this library, 2026-12-06"},
       D.VBar{"bend-deck", "1419", 100n, D.SBase{}, ""},
       D.VBar{"telomare-laws-site", "884", 62n, D.SEven{}, "0.62 ×"},
       D.VBar{"cuda-release-lab", "876", 62n, D.SEven{}, "0.62 ×"},
