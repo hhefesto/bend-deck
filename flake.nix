@@ -61,6 +61,19 @@
         claims = inSource "claims" [ ] ''
           bend examples/Claims.bend > $out
         '';
+        # the package for the Bend hub, as it is published (`bend
+        # $(nix build .#hub --print-out-paths)/Deck.bend --publish NAME@VERSION`):
+        # the entry (hub/Deck.bend) over the library at bend-deck/ and the two
+        # files of bend-frp it imports at bend-frp/, the paths they have beside
+        # a deck (the hub takes a file and what it imports, inside the entry's
+        # directory), and the LICENSE beside the entry and beside the library
+        hub = pkgs.runCommand "bend-deck-hub" { } ''
+          mkdir -p $out/bend-deck/proof $out/bend-frp
+          cp ${self}/hub/Deck.bend ${self}/LICENSE $out/
+          cp ${self}/Nav.bend ${self}/Doc.bend ${self}/Page.bend ${self}/Claims.bend ${self}/LAWS.bend ${self}/PROOF.bend ${self}/LICENSE $out/bend-deck/
+          cp ${self}/proof/Nat.bend ${self}/proof/Facts.bend ${self}/proof/Sourced.bend $out/bend-deck/proof/
+          cp ${bend-frp}/Web.bend ${bend-frp}/Frp.bend $out/bend-frp/
+        '';
       };
 
       devShells.${system}.default = pkgs.mkShell { packages = [ bend ]; };
@@ -102,6 +115,21 @@
           test -s a.html
           cmp a.html b.html
           grep -q 'A deck is a value' ${self.packages.${system}.example}/index.html
+          touch $out
+        '';
+        # the hub's package checks as it will be published: its entry and
+        # all it imports (the proofs among them), under --verdict; and it
+        # holds nothing but those files and the two LICENSEs
+        hub = pkgs.runCommand "bend-deck-hub-check" { nativeBuildInputs = [ bend ]; } ''
+          export HOME=$TMPDIR BEND_NO_TELEMETRY=1
+          cp -r ${self.packages.${system}.hub} w
+          chmod -R u+w w
+          cd w
+          bend Deck.bend --verdict 2>&1 | tee log
+          grep -qx 'ALL PROOFS CHECK' log
+          find . -type f ! -name log | sort > ../files
+          cat ../files
+          test "$(wc -l < ../files)" = 14
           touch $out
         '';
       };

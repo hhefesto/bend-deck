@@ -21,7 +21,10 @@
     await settle();
     const n = all("nav.toc li").length;
     const k = Math.min(4, n);            // the page looked for, from 1
-    const head = () => Math.round(q("header.top").getBoundingClientRect().bottom);
+    // where a found section stops: under the top bar when the bar stays at the
+    // top of the window (position: sticky or fixed), else at the top itself
+    const stays = ["sticky", "fixed"].includes(getComputedStyle(q("header.top")).position);
+    const head = () => stays ? Math.round(q("header.top").getBoundingClientRect().bottom) : 0;
 
     // every page at once, at #all
     say(location.hash === "#all" && deck().className === "deck whole" && n > 1 && all("section.slide").length === n,
@@ -39,8 +42,8 @@
       "title " + k + " of the list clicked: still every page at once, the list still there",
       "address " + location.hash + ", class \"" + deck().className + "\", list " + (q("nav.toc") ? "there" : "gone") + ", " + all("section.slide").length + " sections");
     say(scrollY > 0 && Math.abs(top(sec) - head()) <= 2,
-      "and section " + k + " (\"" + name.slice(0, 48) + "\") is at the top of the window, under the bar",
-      "section's top " + top(sec) + " px, the bar's bottom " + head() + " px, window scrolled " + Math.round(scrollY) + " px of " + (document.documentElement.scrollHeight - innerHeight));
+      "and section " + k + " (\"" + name.slice(0, 48) + "\") is at the top of the window" + (stays ? ", under the bar" : ""),
+      "section's top " + top(sec) + " px, " + (stays ? "the bar's bottom " + head() + " px" : "the bar scrolls away") + ", window scrolled " + Math.round(scrollY) + " px of " + (document.documentElement.scrollHeight - innerHeight));
     if (stop("find")) return lines.join("\n");
 
     // again after scrolling away: each click moves there

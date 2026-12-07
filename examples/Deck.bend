@@ -7,7 +7,7 @@ import ../Doc.bend as D
 
 # Where things are quoted from.
 def lw(+s: String) -> String:
-  "LAWS.bend and PROOF.bend of this repository (`bend PROOF.bend --verdict`), " ++ s
+  "LAWS.bend and PROOF.bend of this repository (bend PROOF.bend --verdict), " ++ s
 
 def ms(+s: String) -> String:
   "examples/measure.sh, best of 5, Bend 2.0.39, a Ryzen 7 3700X, 2026-12-06: " ++ s
@@ -33,16 +33,16 @@ def s.claims() -> D.Slide:
   D.Slide{"claims", "Each claim says what kind it is and where it comes from", [
     D.P{"A `Claim` carries a `Sort` and a source. `D.sourced(deck)` is whether every claim, table, card, graph and diagram of a deck names one; a deck states it as a law of its own and proves it by computing (examples/LAWS.bend)."},
     D.Claim{D.KProved{}, "Finding a page among them all keeps every page showing, wherever the reader was (`find_whole`), and the address stays `#all` (`find_here`).", lw("laws find_whole and find_here")},
-    D.Claim{D.KOpen{}, "Bend 2.0.40 refuses bend-frp's Web.bend (its effect `Focus` is a name Base has too), so this library checks under Bend 2.0.39 only.", "`bend Web.bend --check-only` with Bend 2.0.40 (bendlang/bend 0e2f38f7), 2026-12-06: \"duplicate declaration: Focus\""},
+    D.Claim{D.KOpen{}, "Bend 2.0.40 refuses bend-frp's Web.bend (its effect `Focus` is a name Base has too), so this library checks under Bend 2.0.39 only.", "bend Web.bend --check-only with Bend 2.0.40 (bendlang/bend 0e2f38f7), 2026-12-06: \"duplicate declaration: Focus\""},
     D.Cards{[
       D.Card{"28", "laws of navigation and of the facts' filter, each proved", D.KProved{}, lw("28 laws")},
-      D.Card{"20", "kinds of block", D.KDone{}, wc("the constructors of `Block` in Doc.bend")},
+      D.Card{"20", "kinds of block", D.KDone{}, wc("the constructors of Block in Doc.bend")},
       D.Card{"3", "modules a deck imports: Nav.bend, Doc.bend, Page.bend", D.KDone{}, wc("the .bend files beside this directory")}]},
     D.Tbl{["module", "what it is", "lines"], [
       ["`Nav.bend`", "where a reader is, and how keys, clicks and the address move them", "252"],
       ["`Doc.bend`", "the blocks, and how each is drawn", "1419"],
       ["`Page.bend`", "a deck as a bend-frp page", "212"]],
-      wc("`wc -l Nav.bend Doc.bend Page.bend`")}]}
+      wc("wc -l Nav.bend Doc.bend Page.bend")}]}
 
 def s.facts() -> D.Slide:
   D.Slide{"facts", "Facts a reader sorts by kind", [
@@ -51,7 +51,7 @@ def s.facts() -> D.Slide:
       D.Fact{D.KProved{}, "Moving never changes how many pages there are (`move_count`).", lw("law move_count")},
       D.Fact{D.KProved{}, "Going to page k of a deck that has it shows page k, from wherever you are (`go_lands`).", lw("law go_lands")},
       D.Fact{D.KProved{}, "A kind's button shows only facts of that kind (`pick_one`), and \"all\" shows them all, in order (`pick_all`).", lw("laws pick_one and pick_all")},
-      D.Fact{D.KTested{}, "This deck renders to HTML and bundles to a page, and both ways of rendering it give the same text.", "flake.nix, checks.example (`nix flake check`)"},
+      D.Fact{D.KTested{}, "This deck renders to HTML and bundles to a page, and both ways of rendering it give the same text.", "flake.nix, checks.example (nix flake check)"},
       D.Fact{D.KMeasured{}, "Checking the library's proofs again with the BendTT kernel takes 2.6 times as long as checking them once.", ms("bend PROOF.bend --check-only 0.3167 s, --verdict 0.8308 s")},
       D.Fact{D.KClaimed{}, "Applying bend-frp's `diff(a, b)` to the view `a` gives the view `b` (`page_diff_apply`).", "bend-frp's README (its LAWS.bend), not checked again here"},
       D.Fact{D.KDecided{}, "A title in the list of every page stays in that view and moves to the page's place.", "the user, 2026-12-06: \"when you are in 'all pages' (/#all), then the menu should navigate you to that title, but in #all view instead of per page view\""},
@@ -80,13 +80,13 @@ def s.parts() -> D.Slide:
       D.Share{"lines of the library", [D.Part{D.HMine{}, 252}, D.Part{D.HThird{}, 1419}, D.Part{D.HOther{}, 212}]},
       D.Share{"laws, by module", [D.Part{D.HMine{}, 25}, D.Part{D.HThird{}, 3}]},
       D.Share{"laws, by how held", [D.Part{D.HWin{}, 28}, D.Part{D.HOpen{}, 0}]}],
-      wc("`wc -l`, and the laws of LAWS.bend by the module each is about")},
+      wc("wc -l, and the laws of LAWS.bend by the module each is about")},
     D.Tiles{[D.Mark{D.HMine{}, "text"}, D.Mark{D.HWin{}, "claims"}, D.Mark{D.HThird{}, "graphs"}, D.Mark{D.HOther{}, "diagrams and the rest"}], [
       D.Tile{D.HMine{}, "`P`"}, D.Tile{D.HMine{}, "`Ul`"}, D.Tile{D.HMine{}, "`Note`"}, D.Tile{D.HMine{}, "`Pre`"}, D.Tile{D.HMine{}, "`Links`"},
       D.Tile{D.HWin{}, "`Claim`"}, D.Tile{D.HWin{}, "`Cards`"}, D.Tile{D.HWin{}, "`Tbl`"}, D.Tile{D.HWin{}, "`Facts`"}, D.Tile{D.HWin{}, "`Laws`"},
       D.Tile{D.HThird{}, "`Bars`"}, D.Tile{D.HThird{}, "`Runs`"}, D.Tile{D.HThird{}, "`Shares`"}, D.Tile{D.HThird{}, "`Tiles`"}, D.Tile{D.HThird{}, "`Ratios`"}, D.Tile{D.HThird{}, "`Versus`"},
       D.Tile{D.HOther{}, "`Anim`"}, D.Tile{D.HOther{}, "`Shots`"}, D.Tile{D.HOther{}, "`Frame`"}, D.Tile{D.HOther{}, "`Projs`"}],
-      wc("the 20 constructors of `Block` in Doc.bend")},
+      wc("the 20 constructors of Block in Doc.bend")},
     D.Ratios{"faster", "slower", [
       D.Ratio{"Nav.bend: check against verdict", 153},
       D.Ratio{"Doc.bend: check against verdict", 292},
@@ -100,7 +100,7 @@ def s.versus() -> D.Slide:
   D.Slide{"graphs · versus", "Against a baseline, with lengths the deck gives", [
     D.P{"`Versus` is the older comparison: rows under a heading that names its source, each bar's length, value and ratio written by the deck (the graphs before this page work their lengths out)."},
     D.Versus{[
-      D.VHead{"Lines of `Doc.bend`: each deck's own copy before it moved here, and the library's", "`wc -l` of each repository's Doc.bend at its master, 2026-12-06"},
+      D.VHead{"Lines of `Doc.bend`: each deck's own copy before it moved here, and the library's", "wc -l of each repository's Doc.bend at its master, 2026-12-06"},
       D.VBar{"bend-deck", "1419", 100n, D.SBase{}, ""},
       D.VBar{"telomare-laws-site", "884", 62n, D.SEven{}, "0.62 ×"},
       D.VBar{"cuda-release-lab", "876", 62n, D.SEven{}, "0.62 ×"},
@@ -126,7 +126,7 @@ def s.anim() -> D.Slide:
       D.Hop{5n, 4n, "a click", "With every page showing, the reader clicks the fourth title in the list.", D.Lands{}},
       D.Hop{4n, 3n, "find:3", "The click comes back as an input; Nav.bend reads its tag as `Find{3}`: page 4, among them all.", D.Lands{}},
       D.Hop{3n, 2n, "#all, page 4", "The view still shows every page (`find_whole`) at `#all` (`find_here`); Page.bend asks the runtime to bring section `s4` to the top.", D.Lands{}}],
-      "Page.bend's `update`, `moved` and `found.fx`; Nav.bend's `tag` and `whole`"}]}
+      "Page.bend's update, moved and found.fx; Nav.bend's tag and whole"}]}
 
 def s.shots() -> D.Slide:
   D.Slide{"frames", "Frames shown one after another", [
