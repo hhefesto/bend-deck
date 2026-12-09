@@ -122,7 +122,16 @@ law find_here:
   for p: N.Pos
   for w: Bool
   for k: Nat
-  {N.here(N.step(N.View{p, w}, N.Find{k})) == "#all" : String}
+  {N.here(N.step(N.View{p, w}, N.Find{k})) == "./" : String}
+
+# Every page at once is the deck's own address (/ at a site's root), and
+# that address shows every page at once.
+law here_whole:
+  for p: N.Pos
+  {N.here(N.View{p, True{}}) == "./" : String}
+
+law whole_route:
+  {N.route("/" ++ N.here(N.View{N.Pos{3n, 4n}, True{}})) == N.Whole{} : N.Msg}
 
 # Only finding moves the view to a page's section.
 law found_find:
@@ -148,9 +157,17 @@ law tags:
   {[N.tag("next"), N.tag("prev"), N.tag("first"), N.tag("last"), N.tag("whole"), N.tag("paged"), N.tag("flip"), N.tag("go:3"), N.tag("find:3"), N.tag("x")]
      == [N.Next{}, N.Prev{}, N.First{}, N.Last{}, N.Whole{}, N.Paged{}, N.Flip{}, N.Go{3n}, N.Find{3n}, N.Stay{}] : List<&2, N.Msg>}
 
+# The path: / every page at once, /N page N alone (also in a folder, and
+# with a query or fragment after it), anything else every page at once.
 law routes:
-  {[N.route("/"), N.route("/#all"), N.route("/#1"), N.route("/#7"), N.route("/#0"), N.route("/#x"), N.route("https://bendbis.hhefesto.dev/#12")]
-     == [N.Go{0n}, N.Whole{}, N.Go{0n}, N.Go{6n}, N.Go{0n}, N.Go{0n}, N.Go{11n}] : List<&2, N.Msg>}
+  {[N.route("/"), N.route("/7"), N.route("/1"), N.route("/0"), N.route("/deck/7?x=1#s3"), N.route("https://telomare-laws.hhefesto.dev/12"), N.route("/7/"), N.route("/index.html"), N.route("/x7"), N.route("")]
+     == [N.Whole{}, N.Go{6n}, N.Go{0n}, N.Go{0n}, N.Go{6n}, N.Go{11n}, N.Whole{}, N.Whole{}, N.Whole{}, N.Whole{}] : List<&2, N.Msg>}
+
+# The links made before /N (#all, #N) still lead where they did, and win
+# over the path; a fragment that is neither leaves the path to say.
+law routes_old:
+  {[N.route("/#all"), N.route("/#1"), N.route("/#7"), N.route("/#0"), N.route("/3#all"), N.route("/3#5"), N.route("/#x"), N.route("/3#x"), N.route("https://bendbis.hhefesto.dev/#12")]
+     == [N.Whole{}, N.Go{0n}, N.Go{6n}, N.Go{0n}, N.Whole{}, N.Go{4n}, N.Whole{}, N.Go{2n}, N.Go{11n}] : List<&2, N.Msg>}
 
 # What holds: the facts a reader picks
 # ------------------------------------

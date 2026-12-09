@@ -125,6 +125,12 @@ def Laws.find_lands(k, r, l0, r0, e):
 def Laws.find_here(p, w, k):
   {==}
 
+def Laws.here_whole(p):
+  {==}
+
+def Laws.whole_route():
+  {==}
+
 def Laws.found_find(k):
   {==}
 
@@ -138,6 +144,9 @@ def Laws.tags():
   {==}
 
 def Laws.routes():
+  {==}
+
+def Laws.routes_old():
   {==}
 
 def Laws.pick_all(fs):

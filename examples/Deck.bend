@@ -32,16 +32,16 @@ def s.title() -> D.Slide:
 def s.claims() -> D.Slide:
   D.Slide{"claims", "Each claim says what kind it is and where it comes from", [
     D.P{"A `Claim` carries a `Sort` and a source. `D.sourced(deck)` is whether every claim, table, card, graph and diagram of a deck names one; a deck states it as a law of its own and proves it by computing (examples/LAWS.bend)."},
-    D.Claim{D.KProved{}, "Finding a page among them all keeps every page showing, wherever the reader was (`find_whole`), and the address stays `#all` (`find_here`).", lw("laws find_whole and find_here")},
+    D.Claim{D.KProved{}, "Finding a page among them all keeps every page showing, wherever the reader was (`find_whole`), and the address stays the deck's own, `/` (`find_here`).", lw("laws find_whole and find_here")},
     D.Claim{D.KOpen{}, "Bend 2.0.40 refuses bend-frp's Web.bend (its effect `Focus` is a name Base has too), so this library checks under Bend 2.0.39 only.", "bend Web.bend --check-only with Bend 2.0.40 (bendlang/bend 0e2f38f7), 2026-12-06: \"duplicate declaration: Focus\""},
     D.Cards{[
-      D.Card{"28", "laws of navigation and of the facts' filter, each proved", D.KProved{}, lw("28 laws")},
+      D.Card{"31", "laws of navigation and of the facts' filter, each proved", D.KProved{}, lw("31 laws")},
       D.Card{"20", "kinds of block", D.KDone{}, wc("the constructors of Block in Doc.bend")},
       D.Card{"3", "modules a deck imports: Nav.bend, Doc.bend, Page.bend", D.KDone{}, wc("the .bend files beside this directory")}]},
     D.Tbl{["module", "what it is", "lines"], [
-      ["`Nav.bend`", "where a reader is, and how keys, clicks and the address move them", "252"],
+      ["`Nav.bend`", "where a reader is, and how keys, clicks and the address move them", "299"],
       ["`Doc.bend`", "the blocks, and how each is drawn", "1419"],
-      ["`Page.bend`", "a deck as a bend-frp page", "212"]],
+      ["`Page.bend`", "a deck as a bend-frp page", "222"]],
       wc("wc -l Nav.bend Doc.bend Page.bend")}]}
 
 def s.facts() -> D.Slide:
@@ -79,7 +79,7 @@ def s.parts() -> D.Slide:
     D.Shares{[D.Mark{D.HMine{}, "Nav.bend"}, D.Mark{D.HThird{}, "Doc.bend"}, D.Mark{D.HOther{}, "Page.bend"}, D.Mark{D.HWin{}, "proved"}, D.Mark{D.HOpen{}, "open"}], [
       D.Share{"lines of the library", [D.Part{D.HMine{}, 252}, D.Part{D.HThird{}, 1419}, D.Part{D.HOther{}, 212}]},
       D.Share{"laws, by module", [D.Part{D.HMine{}, 25}, D.Part{D.HThird{}, 3}]},
-      D.Share{"laws, by how held", [D.Part{D.HWin{}, 28}, D.Part{D.HOpen{}, 0}]}],
+      D.Share{"laws, by how held", [D.Part{D.HWin{}, 31}, D.Part{D.HOpen{}, 0}]}],
       wc("wc -l, and the laws of LAWS.bend by the module each is about")},
     D.Tiles{[D.Mark{D.HMine{}, "text"}, D.Mark{D.HWin{}, "claims"}, D.Mark{D.HThird{}, "graphs"}, D.Mark{D.HOther{}, "diagrams and the rest"}], [
       D.Tile{D.HMine{}, "`P`"}, D.Tile{D.HMine{}, "`Ul`"}, D.Tile{D.HMine{}, "`Note`"}, D.Tile{D.HMine{}, "`Pre`"}, D.Tile{D.HMine{}, "`Links`"},
@@ -125,7 +125,7 @@ def s.anim() -> D.Slide:
       D.Hop{2n, 4n, "Html", "The view is data too: bend-frp's runtime draws it, and afterwards changes only what differs.", D.Lands{}},
       D.Hop{5n, 4n, "a click", "With every page showing, the reader clicks the fourth title in the list.", D.Lands{}},
       D.Hop{4n, 3n, "find:3", "The click comes back as an input; Nav.bend reads its tag as `Find{3}`: page 4, among them all.", D.Lands{}},
-      D.Hop{3n, 2n, "#all, page 4", "The view still shows every page (`find_whole`) at `#all` (`find_here`); Page.bend asks the runtime to bring section `s4` to the top.", D.Lands{}}],
+      D.Hop{3n, 2n, "/, page 4", "The view still shows every page (`find_whole`) at `/` (`find_here`); Page.bend asks the runtime to bring section `s4` to the top.", D.Lands{}}],
       "Page.bend's update, moved and found.fx; Nav.bend's tag and whole"}]}
 
 def s.shots() -> D.Slide:
@@ -143,7 +143,7 @@ def s.laws() -> D.Slide:
       D.Law{"find_whole", "Finding a page among them all keeps every page showing.", "A title in the list never leaves the every-page view.",
         "law find_whole:\n  for w: Bool\n  for k: Nat\n  {N.whole(w, N.Find{k}) == True{} : Bool}"},
       D.Law{"find_here", "And the address stays the one that shows every page.", "Reloading, or sending the link, shows every page again.",
-        "law find_here:\n  for p: N.Pos\n  for w: Bool\n  for k: Nat\n  {N.here(N.step(N.View{p, w}, N.Find{k})) == \"#all\" : String}"},
+        "law find_here:\n  for p: N.Pos\n  for w: Bool\n  for k: Nat\n  {N.here(N.step(N.View{p, w}, N.Find{k})) == \"./\" : String}"},
       D.Law{"pick_one", "A kind shows only facts of that kind.", "The facts' filter never shows a fact under another kind's button.",
         "law pick_one:\n  for +k: D.Sort\n  for fs: List<&2, D.Fact>\n  {D.all_of(k, D.pick(D.SOne{k}, fs)) == True{} : Bool}"}],
       "LAWS.bend of this repository, word for word; proved in PROOF.bend"},

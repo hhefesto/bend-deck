@@ -103,12 +103,47 @@ def hash(s: String) -> String:
     case SCon{Chr{+x}, +rest}:
       hash.at(U32.is_eq(x, 35), rest, u => hash(rest))
 
-# Page k's address: "#1" is the first page.
-def addr(k: Nat) -> String:
-  "#" ++ Nat.show(1n+k)
+def till.at(stop: Bool, +x: U32, more: Unit -> String) -> String:
+  match stop:
+    case True{}:
+      SNil{}
+    case False{}:
+      SCon{Chr{x}, more(Unit{})}
 
-# A page number read from an address's fragment: "3" is page 2 (from 0);
-# 0 and what is not a number are the first page.
+# An address without its query and fragment: what comes before its first
+# `?` or `#`.
+def path(s: String) -> String:
+  match s:
+    case SNil{}:
+      SNil{}
+    case SCon{Chr{+x}, +rest}:
+      till.at(U32.is_eq(x, 35) || U32.is_eq(x, 63), x, u => path(rest))
+
+# What comes before a text's first `/` (all of it when it has none).
+def to.slash(s: String) -> String:
+  match s:
+    case SNil{}:
+      SNil{}
+    case SCon{Chr{+x}, +rest}:
+      till.at(U32.is_eq(x, 47), x, u => to.slash(rest))
+
+# The last segment of an address's path: "/7" and "/deck/7?x=1#s3" are
+# "7"; "/" and "/deck/" are "".
+def leaf(s: String) -> String:
+  String.reverse(to.slash(String.reverse(path(s))))
+
+# Page k's address, relative to the deck's own: "1" is the first page, so
+# a deck at the root of its site shows page N at /N, and one in a folder
+# at /folder/N.
+def addr(k: Nat) -> String:
+  Nat.show(1n+k)
+
+# The address of every page at once: the deck's own (/ at a site's root).
+def addr.all() -> String:
+  "./"
+
+# A page number read from an address: "3" is page 2 (from 0); 0 is the
+# first page.
 def page(m: Maybe<&2, Nat>) -> Nat:
   match m:
     case None{}:
@@ -118,13 +153,25 @@ def page(m: Maybe<&2, Nat>) -> Nat:
     case Some{1n+k}:
       k
 
-def route.of(+h: String) -> Msg:
-  Bool.pick(Msg, String.eq(h, "all"), Whole{}, Go{page(Nat.read(h))})
+# A number goes to that page; anything else asks what `more` says.
+def route.num(m: Maybe<&2, Nat>, more: Unit -> Msg) -> Msg:
+  match m:
+    case None{}:
+      more(Unit{})
+    case Some{0n}:
+      Go{0n}
+    case Some{1n+k}:
+      Go{k}
 
-# What an address asks: "#all" every page at once, "#N" page N, one at a
-# time; no fragment, the first page.
-def route(s: String) -> Msg:
-  route.of(hash(s))
+def route.of(+h: String, s: String) -> Msg:
+  Bool.pick(Msg, String.eq(h, "all"), Whole{},
+    route.num(Nat.read(h), u => route.num(Nat.read(leaf(s)), v => Whole{})))
+
+# What an address asks. Its path: /N is page N alone; / (or anything else)
+# every page at once. The fragment of the links this library made before
+# ("#all" every page, "#N" page N) still says the same, and wins.
+def route(+s: String) -> Msg:
+  route.of(hash(s), s)
 
 def tag.num(m: Maybe<&2, Nat>) -> Nat:
   match m:
@@ -207,7 +254,7 @@ def step(v: View, +m: Msg) -> View:
 def here.of(w: Bool, +k: Nat) -> String:
   match w:
     case True{}:
-      "#all"
+      addr.all()
     case False{}:
       addr(k)
 

@@ -44,13 +44,24 @@ for their parts ("All pages", "This page alone" / "All slides", "Present
 from here"), and a deck may give its own `Names`. One page at a time, the
 arrow keys, space, PageUp and PageDown, Home, End, `h` and `l` move, and
 the bar under the page shows where the reader is; `a` or Escape shows every
-page at once, under a list of them. The address follows: `#N` is page N,
-`#all` every page.
+page at once, under a list of them. The address follows: the deck's own,
+`/`, is every page at once (and what a deck opens on); `/N` is page N
+alone, so a page can be shared by its address. Each move to another page
+is an entry in the browser's history (Back and Forward follow it). The
+links made before `/N` still lead where they did: `#all` every page, `#N`
+page N. In a folder, the same holds below it (`/deck/` and `/deck/N`).
+
+The site must answer `/N` with the deck's page (its `index.html`): with
+nginx, `location ~ ^/[1-9][0-9]*$ { try_files /index.html =404; }`, and
+`location ~ ^/([1-9][0-9]*)/$ { return 301 /$1; }` (only bare numbers: a
+built page's scripts are relative, `./chunk-*.js`, so `/N/` would ask for
+`/N/chunk-*.js`). `probe/nginx.conf.in` is such a site.
 
 In the list, a title finds its page (`find:N`): the view stays every page
-at once, the address stays `#all`, and the page scrolls to that page's
+at once, the address stays `/`, and the page scrolls to that page's
 section (`W.ScrollInto`). The button on a page ("This page alone") shows it
-alone (`go:N`).
+alone (`go:N`), and the link beside it, `/N`, is its address, to open or
+to copy.
 
 `P.rendered(slides, names)` is the every-page view as HTML text, for a
 page to hold before its script runs and for a reader with none.
@@ -72,10 +83,11 @@ for every deck:
   (`walk_lands`, `go_lands`);
 - going to a page shows it alone (`go_paged`); finding it keeps every page
   showing (`find_whole`), is at that page (`find_lands`), and leaves the
-  address `#all` (`find_here`); only finding moves the view to a section
+  address `/` (`find_here`); every page at once is at `/`, and `/` shows
+  it (`here_whole`, `whole_route`); only finding moves the view to a section
   (`found_find`, `found_go`); `a` twice is where you were (`flip_flip`);
 - the keys, the clicks' tags and the addresses mean what this page says
-  (`keys`, `tags`, `routes`, each computed);
+  (`keys`, `tags`, `routes`, `routes_old`, each computed);
 - "all" shows every fact in its order, a kind shows only facts of that
   kind, and a button's name leads back to its choice (`pick_all`,
   `pick_one`, `sel_names`).
@@ -90,11 +102,16 @@ that name their sources do so one after the other) lets a long deck prove
 `sourced` a part at a time.
 
 Not proved: that the HTML drawn is what a style sheet expects, and what a
-browser does with it. That is tested: `probe/browser.sh SITE` drives a built
-deck in headless Chrome (a title in the list keeps the every-page view and
-`#all` and brings its section to the top; the page's own button shows it
-alone; the arrow keys move a page at a time), and `nix flake check` builds
-the example and compares the two ways of writing its HTML.
+browser does with it. That is tested: `probe/paths.sh SITE` serves a built
+deck with nginx (`probe/nginx.conf.in`) and drives it in headless Chromium
+and WebKit, at a desktop's size and a phone's (`/` every page; a title in
+the list stays at `/` and scrolls to its page; the page's own button,
+ArrowRight and ArrowLeft, `a`, Back and Forward; `/7` opened directly, `/7/`,
+a number past the end; `#all` and `#5`; a page's own link; the name in the
+top bar; no page or console errors). `probe/browser.sh SITE` is the older
+probe, from before `/N`: it opens the deck as a file and reads `#all` and
+`#N`, so it no longer fits. `nix flake check` builds the example and
+compares the two ways of writing its HTML.
 
 ## Using it
 

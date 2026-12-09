@@ -1,0 +1,25 @@
+daemon off;
+pid @W@/nginx.pid;
+error_log @W@/error.log;
+worker_processes 1;
+events { worker_connections 64; }
+http {
+  include @MIME@;
+  access_log @W@/access.log;
+  client_body_temp_path @W@/tmp;
+  proxy_temp_path @W@/tmp;
+  fastcgi_temp_path @W@/tmp;
+  uwsgi_temp_path @W@/tmp;
+  scgi_temp_path @W@/tmp;
+  server {
+    listen 127.0.0.1:@PORT@;
+    root @SITE@;
+    absolute_redirect off;
+    location / { try_files $uri $uri/ =404; }
+    # A page's own address, /N, is the deck's page (its script shows page N
+    # alone). Only bare numbers: the page's scripts are relative
+    # (./chunk-*.js), so /N/ would ask for /N/chunk-*.js; it is sent to /N.
+    location ~ ^/[1-9][0-9]*$ { try_files /index.html =404; }
+    location ~ ^/([1-9][0-9]*)/$ { return 301 /$1; }
+  }
+}

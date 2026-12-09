@@ -32,8 +32,12 @@ def pages(+brand: String) -> Names:
 def slides(+brand: String) -> Names:
   Names{brand, "All slides", "Every slide on one page (a)", "Present", "One slide at a time", "← → space · a: all slides", "Slides", "Present from here", "Show this slide alone"}
 
+# Every page at once, from the first: what the deck's own address (/)
+# shows, and what the page drawn before any script runs already shows, so
+# the script changes nothing there as it starts. An address of one page
+# (/N) moves it to that page as the script starts.
 def init(ss: List<&2, D.Slide>) -> S:
-  S{N.View{N.start(Nat.sub(List.length(&2, D.Slide, ss), 1n)), False{}}, D.SAll{}}
+  S{N.View{N.start(Nat.sub(List.length(&2, D.Slide, ss), 1n)), True{}}, D.SAll{}}
 
 # The state a page drawn before any script runs is drawn from: every page
 # at once, from the first.
@@ -78,7 +82,7 @@ def top.mode(w: Bool, +one: String, +one_title: String, +hint: String) -> W.Html
 
 def top(+brand: String, +whole: Bool, +one: String, +one_title: String, +hint: String) -> W.Html:
   W.el("header", [W.cls("top")],
-    [W.el("a", [W.cls("brand"), W.Prop{"href", "#1"}], [W.text(brand)]),
+    [W.el("a", [W.cls("brand"), W.Prop{"href", N.addr.all()}], [W.text(brand)]),
      top.mode(whole, one, one_title, hint)])
 
 def at.got(+sel: D.Sel, m: Maybe<&2, D.Slide>, +k: Nat) -> W.Html:
@@ -103,12 +107,18 @@ def toc(ss: List<&2, D.Slide>, +k: Nat) -> List<&2, W.Html>:
       W.el("li", [], [W.el("button", [W.Prop{"type", "button"}, W.On{"click", "find:" ++ Nat.show(k)}],
         [W.el("span", [W.cls("no")], [W.text(D.num(1n+k))]), W.text(D.title(s))])]) <> toc(rest, 1n+k)
 
+# Page k's own address, as a link to open, or to copy and share: /N shows
+# that page alone.
+def link(+k: Nat) -> W.Html:
+  W.el("a", [W.cls("link"), W.Prop{"href", N.addr(k)}, W.Prop{"title", "This page's own address, to open or to copy and share"}],
+    [W.text("/" ++ N.addr(k))])
+
 def all(+sel: D.Sel, ss: List<&2, D.Slide>, +k: Nat, +alone: String, +alone_title: String) -> List<&2, W.Html>:
   match ss:
     case Nil{}:
       Nil{}
     case Con{s, rest}:
-      D.slide(sel, k, s, [W.el("p", [W.cls("from")], [button("go:" ++ Nat.show(k), alone, alone_title)])])
+      D.slide(sel, k, s, [W.el("p", [W.cls("from")], [button("go:" ++ Nat.show(k), alone, alone_title), link(k)])])
         <> all(sel, rest, 1n+k, alone, alone_title)
 
 def whole(+sel: D.Sel, +ss: List<&2, D.Slide>, +list: String, +alone: String, +alone_title: String) -> W.Html:

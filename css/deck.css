@@ -119,6 +119,11 @@ nav.toc button { background: none; border: 0; padding: .2rem 0; text-align: left
 nav.toc button:hover { color: var(--wire); }
 nav.toc .no { font-family: var(--mono); font-size: .74rem; color: var(--hot); margin-right: .7em; }
 p.from { margin: -.4rem 0 1rem; }
+p.from a.link {
+  margin-left: .8rem; font-family: var(--mono); font-size: .78rem; color: var(--muted);
+  text-decoration: none; border-bottom: 1px dotted var(--rule);
+}
+p.from a.link:hover, p.from a.link:focus-visible { color: var(--hot); border-bottom-color: var(--hot); }
 figure.versus { margin: .2rem 0 1rem; }
 .vh { margin: .9rem 0 .25rem; font-size: clamp(.88rem, 1.05vw, 1rem); line-height: 1.35; }
 .vh b { font-weight: 600; }
