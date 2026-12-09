@@ -207,6 +207,12 @@ details.law > summary .ln code { color: var(--wire); }
 details.law > summary .ln::before { content: "▸ "; color: var(--muted); font-family: var(--mono); }
 details.law[open] > summary .ln::before { content: "▾ "; }
 details.law > pre { max-height: 32rem; overflow: auto; margin: .2rem 0 .8rem; }
+details.law > .lawin { margin: .1rem 0 .9rem; }
+details.law > .lawin > p { margin: .35rem 0; }
+details.law > .lawin > p > b { font-weight: 600; color: var(--muted); }
+details.lang { margin: .3rem 0; }
+details.lang > summary { cursor: pointer; color: var(--wire); font-size: .92em; }
+details.lang > pre { max-height: 32rem; overflow: auto; margin: .2rem 0 .6rem; }
 figure.frame { margin: .4rem 0 .8rem; }
 figure.frame iframe { width: 100%; height: min(62vh, 640px); border: 1px solid var(--rule); border-radius: 12px; background: #efe7d6; display: block; }
 figure.projs ul { list-style: none; padding: 0; margin: .4rem 0 .2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .55rem .9rem; }

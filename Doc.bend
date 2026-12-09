@@ -151,10 +151,19 @@ type Sel is Data:
   SAll{}
   SOne{+k: Sort}
 
+# A law's code in one language: the language's name, and the code.
+type Code is Data:
+  Code{+lang: String, +code: String}
+
 # A law in a table of laws: its name, what it says, how it protects the
-# site, and its code: the law word for word from its source.
+# site, and its code: the law word for word from its source. A LawIn has
+# more to read under its row: the words it is said in, what depends on it,
+# and its code in each of several languages (the first shown open), each
+# whole: the words it uses written out above the law, so a reader can
+# follow it without the rest.
 type Law is Data:
   Law{+name: String, +says: String, +keeps: String, +code: String}
+  LawIn{+name: String, +says: String, +keeps: String, +uses: String, +deps: String, +codes: List<&2, Code>}
 
 # A project: its name, the address shown, the link, and what it is.
 type Proj is Data:
@@ -301,13 +310,24 @@ def facts.sourced(fs: List<&2, Fact>) -> Bool:
     case Con{Fact{k, s, +src}, rest}:
       filled(src) && facts.sourced(rest)
 
-# Every law shown has its code to show.
+# Every code of a law has something in it.
+def codes.full(cs: List<&2, Code>) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{Code{l, +c}, rest}:
+      Bool.not(String.is_empty(c)) && codes.full(rest)
+
+# Every law shown has its code to show (a LawIn, at least one, and each
+# filled).
 def laws.coded(ls: List<&2, Law>) -> Bool:
   match ls:
     case Nil{}:
       True{}
     case Con{Law{n, s, k, +c}, rest}:
       Bool.not(String.is_empty(c)) && laws.coded(rest)
+    case Con{LawIn{n, s, k, u, d, +cs}, rest}:
+      Bool.not(List.is_empty(&2, Code, cs)) && (codes.full(cs) && laws.coded(rest))
 
 def block.sourced(b: Block) -> Bool:
   match b:
@@ -954,18 +974,50 @@ def anim(+id: String, +cols: Nat, +rows: Nat, bs: List<&2, Band>, +ss: List<&2, 
         W.el("ol", [], an.items(hs))]),
      W.el("figcaption", [], [src(s)])])
 
-# Each law a row that opens (a click, or Enter) to show its code.
+# A law's codes, each a part that opens on its language's name; the first
+# is open as the law is.
+def law.open(first: Bool, as: List<&2, W.Attr>) -> List<&2, W.Attr>:
+  match first:
+    case True{}:
+      W.Once{"open", ""} <> as
+    case False{}:
+      as
+
+def law.codes(cs: List<&2, Code>, first: Bool) -> List<&2, W.Html>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Code{l, c}, rest}:
+      W.el("details", law.open(first, [W.cls("lang")]),
+        [W.el("summary", [], [W.text(l)]),
+         W.el("pre", [], [W.el("code", [], [W.text(c)])])])
+        <> law.codes(rest, False{})
+
+def law.row(n: String, s: String, k: String) -> W.Html:
+  W.el("summary", [],
+    [W.el("span", [W.cls("ln")], [W.el("code", [], [W.text(n)])]),
+     W.el("span", [], spans(s)),
+     W.el("span", [], spans(k))])
+
+# Each law a row that opens (a click, or Enter) to show its code; a
+# LawIn's opens to the words it is said in, what depends on it, and its
+# codes.
 def laws(ls: List<&2, Law>) -> List<&2, W.Html>:
   match ls:
     case Nil{}:
       Nil{}
     case Con{Law{n, s, k, c}, rest}:
       W.el("details", [W.cls("law")],
-        [W.el("summary", [],
-           [W.el("span", [W.cls("ln")], [W.el("code", [], [W.text(n)])]),
-            W.el("span", [], spans(s)),
-            W.el("span", [], spans(k))]),
+        [law.row(n, s, k),
          W.el("pre", [], [W.el("code", [], [W.text(c)])])])
+        <> laws(rest)
+    case Con{LawIn{n, s, k, u, d, cs}, rest}:
+      W.el("details", [W.cls("law")],
+        [law.row(n, s, k),
+         W.el("div", [W.cls("lawin")],
+           W.el("p", [W.cls("uses")], W.el("b", [], [W.text("Said in: ")]) <> spans(u))
+           <> (W.el("p", [W.cls("deps")], W.el("b", [], [W.text("What depends on it: ")]) <> spans(d))
+           <> law.codes(cs, True{})))])
         <> laws(rest)
 
 def projs(ps: List<&2, Proj>) -> List<&2, W.Html>:
