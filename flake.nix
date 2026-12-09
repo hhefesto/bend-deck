@@ -27,6 +27,8 @@
         "examples/Render"
         "examples/Whole"
         "examples/Claims"
+        # the browser test (probe/browser.sh runs it)
+        "probe/Browser"
       ];
       # run `script` in a writable copy of the source, bend-frp beside it
       # (the library imports ../bend-frp/Web.bend), with bend on PATH

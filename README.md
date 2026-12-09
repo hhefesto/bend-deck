@@ -102,16 +102,34 @@ that name their sources do so one after the other) lets a long deck prove
 `sourced` a part at a time.
 
 Not proved: that the HTML drawn is what a style sheet expects, and what a
-browser does with it. That is tested: `probe/paths.sh SITE` serves a built
-deck with nginx (`probe/nginx.conf.in`) and drives it in headless Chromium
-and WebKit, at a desktop's size and a phone's (`/` every page; a title in
-the list stays at `/` and scrolls to its page; the page's own button,
-ArrowRight and ArrowLeft, `a`, Back and Forward; `/7` opened directly, `/7/`,
-a number past the end; `#all` and `#5`; a page's own link; the name in the
-top bar; no page or console errors). `probe/browser.sh SITE` is the older
-probe, from before `/N`: it opens the deck as a file and reads `#all` and
-`#N`, so it no longer fits. `nix flake check` builds the example and
-compares the two ways of writing its HTML.
+browser does with it. That is tested, against `Nav.bend` itself:
+`probe/browser.sh SITE` serves a built deck with nginx as a site must
+(`probe/nginx.conf.in`) and runs `probe/Browser.bend` on it, in headless
+Chromium at a desktop's size and a phone's (touch, 3x), both at once. The
+test is Bend: its steps are data (`bp.steps`: `/` loaded; a title in the
+list, twice, the second time from the top; the page's own button;
+ArrowRight, ArrowLeft twice, `a`; Back and Forward; `/7` loaded and a key
+from there; `/7/`; a number past the end; the old links `#all` and `#5`, and
+a key from `#5`; a page's own link; the name in the top bar), and what each
+should show is Nav's, not written in the test: the view after a step is
+`N.step` of what it asks (`N.route` of the address loaded or gone back to,
+`N.tag` of the click's tag, `N.key` of the key), and after a move the
+address is `N.here` of the new view (a new history entry), or stays when
+that is the same. Beside the address and the view it checks that each page
+carries its own link (`N.addr`), that a found page reaches the top (under
+the bar), that a page shown alone starts at its top, that every page loaded
+was served (200), and that the page logged no error. Bend speaks the
+browser's DevTools protocol itself, on a pipe (`--remote-debugging-pipe`, a
+fifo each way): the shell only builds it, serves and starts the browsers;
+the page is read by one line of JavaScript, and an element's place found by
+another, to click it there. On telomare-laws-site's deck (36 pages) and the
+example (10), 44 ok, 0 FAIL; it fails on a build from before `/N` (38
+FAIL) and on a page that logs an error. `probe/paths.sh SITE` is the
+Playwright probe written before it (`probe/paths.mjs`, JavaScript; it adds
+WebKit); `probe/browser.js`, the in-page script of the browser.sh from
+before `/N` (it read `#all` and `#N`), is no longer run. `nix flake check`
+builds the example, compares the two ways of writing its HTML and checks
+the probe (`modules`).
 
 ## Using it
 
@@ -239,7 +257,9 @@ PROOF.bend --verdict` and the example's, at once), `modules` (`bend FILE
 example built; `P.rendered` and one `W.render` of the every-page view give
 the same bytes), `hub` (the package for the Bend hub, checked as it will be
 published). By hand, since it needs a browser: `probe/browser.sh
-$(nix build .#example --print-out-paths --no-link)`.
+$(nix build .#example --print-out-paths --no-link)` (`probe/browser.sh SITE
+alone shot.png` stops after the step named `alone` and keeps a picture of
+the window; `at:7` pictures `/7` as it opens).
 
 ## This repository
 
